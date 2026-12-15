@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sakura Gakuen: Misi Aisatsu & Perkenalan</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABEL TEMA & RESET DASAR (100% OFFLINE SYSTEM FONTS)
+       ========================================================================== */
+    :root {
+      --bg-sky-top: #ffe4ec;
+      --bg-sky-bottom: #eef6ff;
+      --surface: #ffffff;
+      --surface-soft: #fff8fa;
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --primary-light: #ffe4e6;
+      --secondary: #2563eb;
+      --secondary-light: #dbeafe;
+      --accent: #f59e0b;
+      --accent-light: #fef3c7;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 10px 25px rgba(30, 41, 59, 0.1);
+      --shadow-lg: 0 20px 40px rgba(225, 29, 72, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background: linear-gradient(160deg, var(--bg-sky-top) 0%, var(--bg-sky-bottom) 60%, #f8fafc 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ==========================================================================
+       2. ANIMASI LATAR SAKURA & EFEK MIKRO INTERAKSI
+       ========================================================================== */
+    .sakura-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -30px;
+      width: 14px;
+      height: 14px;
+      background: linear-gradient(135deg, #ffb7c5, #ff8da1);
+      border-radius: 150% 0 150% 0;
+      opacity: 0.65;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-20px) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.7;
+      }
+      85% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translateY(105vh) translateX(80px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.06); }
+      70% { transform: scale(0.97); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .anim-enter {
+      animation: fadeSlideUp 0.4s ease-out forwards;
+    }
+
+    .anim-correct {
+      animation: popBounce 0.45s ease;
+    }
+
+    .anim-wrong {
+      animation: shakeError 0.4s ease;
+    }
+
+    .anim-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* ==========================================================================
+       3. HEADER TETAP (STICKY HUD & PATHWAY STEPPER)
+       ========================================================================== */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(225, 29, 72, 0.15);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 16px;
+    }
+
+    .hud-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--primary);
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--primary-light);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    /* Pathway Stepper di Header */
+    .pathway-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .step-node {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: all 0.25s ease;
+    }
+
+    .step-node.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.35);
+    }
+
+    .step-node.completed {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .step-line {
+      width: 14px;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .step-line.completed {
+      background: var(--success);
+    }
+
+    /* Kontrol Skor & Suara */
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-light);
+      color: #92400e;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid #fcd34d;
+    }
+
+    .btn-icon {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: #fda4af;
+    }
+
+    /* ==========================================================================
+       4. KONTAINER UTAMA & KOMPONEN KARTU
+       ========================================================================== */
+    .main-wrapper {
+      position: relative;
+      z-index: 10;
+      max-width: 920px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-header-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+
+    /* Tombol Umum */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 13px 24px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      min-height: 48px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(225, 29, 72, 0.38);
+    }
+
+    .btn-secondary {
+      background: var(--secondary-light);
+      color: var(--secondary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #bfdbfe;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 2px solid var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    /* ==========================================================================
+       5. LAYAR 1: HALAMAN PEMBUKA (HERO ANIME SCHOOL)
+       ========================================================================== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .hero-illustration {
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 65%, #fbcfe8 100%);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 2px solid #f1f5f9;
+      box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.7);
+    }
+
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .meta-chip {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .player-input-box {
+      background: var(--surface-soft);
+      border: 1px solid #fecdd3;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .player-input-box label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #881337;
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      border: 2px solid #fda4af;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* ==========================================================================
+       6. LAYAR 2: INSTRUKSI & PETA JALUR MISI (PATHWAY MAP)
+       ========================================================================== */
+    .instruction-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .info-box-icon {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .info-box h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .info-box p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .pathway-map {
+      background: linear-gradient(135deg, #fff1f2 0%, #eff6ff 100%);
+      border: 2px dashed #fda4af;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .pathway-map-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #881337;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pathway-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .path-card {
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      border: 2px solid var(--border);
+      position: relative;
+    }
+
+    .path-card.unlocked {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.12);
+    }
+
+    .path-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .path-card h4 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .path-card p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       7. KOMPONEN UMPAN BALIK LANGSUNG (INSTANT FEEDBACK BANNER)
+       ========================================================================== */
+    .feedback-panel {
+      display: none;
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      border-left: 6px solid transparent;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    .feedback-panel.show {
+      display: block;
+    }
+
+    .feedback-panel.correct {
+      background: var(--success-light);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .feedback-panel.wrong {
+      background: var(--danger-light);
+      border-color: var(--danger);
+      color: #7f1d1d;
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .feedback-body {
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+
+    /* ==========================================================================
+       8. MISI 1: WAKTU & SITUASI (VISUAL ADEGAN & PILIHAN GANDA)
+       ========================================================================== */
+    .progress-bar-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f43f5e, #fb7185);
+      width: 25%;
+      transition: width 0.35s ease;
+    }
+
+    .scene-stage {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .scene-visual-box {
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 2px solid #ffffff;
+      box-shadow: var(--shadow-sm);
+      background: #e0f2fe;
+    }
+
+    .time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .dialogue-bubble {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      position: relative;
+      font-size: 0.96rem;
+    }
+
+    .speaker-name {
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--secondary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-soft);
+      transform: translateY(-2px);
+    }
+
+    .option-btn .jp-kana {
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .option-btn .jp-romaji {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .option-btn .id-meaning {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .option-btn.selected-correct {
+      border-color: var(--success);
+      background: var(--success-light);
+    }
+
+    .option-btn.selected-wrong {
+      border-color: var(--danger);
+      background: var(--danger-light);
+    }
+
+    /* ==========================================================================
+       9. MISI 2: JIKOSHOUKAI (SUSUN KALIMAT KLIK & DRAG-DROP)
+       ========================================================================== */
+    .round-badge {
+      display: inline-block;
+      background: var(--secondary-light);
+      color: var(--secondary);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .drop-zone-area {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      min-height: 150px;
+      margin-bottom: 18px;
+      transition: all 0.2s ease;
+    }
+
+    .drop-zone-area.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .drop-zone-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .sentence-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .word-bank {
+      background: #fff8fa;
+      border: 1px solid #fecdd3;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .bank-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .phrase-chip {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .phrase-chip:hover {
+      border-color: var(--secondary);
+      transform: translateY(-2px);
+    }
+
+    .phrase-chip.in-slot {
+      border-color: var(--secondary);
+      background: #eff6ff;
+      width: 100%;
+    }
+
+    .phrase-chip .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--secondary);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .phrase-text-group {
+      flex: 1;
+    }
+
+    .phrase-jp {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #0f172a;
+    }
+
+    .phrase-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       10. MISI 3: MENCOCOKKAN UJARAN & RESPON (MATCHING)
+       ========================================================================== */
+    .matching-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .match-col-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      font-family: inherit;
+      position: relative;
+    }
+
+    .match-card:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .match-card.selected {
+      border-color: var(--secondary);
+      background: var(--secondary-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    .match-card.matched {
+      border-color: var(--success);
+      background: var(--success-light);
+      color: #14532d;
+      cursor: default;
+      opacity: 0.9;
+    }
+
+    .match-card.wrong-flash {
+      border-color: var(--danger);
+      background: var(--danger-light);
+    }
+
+    .match-jp {
+      font-weight: 800;
+      font-size: 0.98rem;
+      display: block;
+    }
+
+    .match-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    /* ==========================================================================
+       11. LAYAR HASIL AKHIR & SERTIFIKAT PENCAPAIAN
+       ========================================================================== */
+    .result-banner {
+      text-align: center;
+      background: linear-gradient(135deg, #fff1f2 0%, #fef3c7 50%, #eff6ff 100%);
+      border-radius: var(--radius-md);
+      padding: 26px 20px;
+      border: 2px solid #fde68a;
+      margin-bottom: 22px;
+    }
+
+    .rank-medal {
+      font-size: 3.4rem;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .final-score-big {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .breakdown-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .breakdown-item .m-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .breakdown-item .m-val {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-top: 4px;
+    }
+
+    .summary-notes {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      font-size: 0.92rem;
+      color: #166534;
+    }
+
+    .summary-notes ul {
+      margin-left: 18px;
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       12. RESPONSIF MOBILE & TABLET
+       ========================================================================== */
+    @media (max-width: 768px) {
+      .hero-grid,
+      .scene-stage {
+        grid-template-columns: 1fr;
+      }
+
+      .pathway-cards,
+      .breakdown-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .options-grid,
+      .matching-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 20px 16px;
+      }
+
+      .pathway-stepper {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .step-node span.step-text {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animasi Kelopak Bunga Sakura Latar Belakang -->
+  <div class="sakura-container" id="sakura-container" aria-hidden="true"></div>
+
+  <!-- Header Tetap (Sticky HUD) -->
+  <header class="hud-header">
+    <div class="hud-inner">
+      <div class="brand-badge">
+        <div class="brand-icon">🌸</div>
+        <span>Sakura Gakuen</span>
+      </div>
+
+      <!-- Indikator Progres Pathway -->
+      <nav class="pathway-stepper" aria-label="Progres Misi">
+        <div class="step-node active" id="nav-step-0">
+          <span>🏠</span><span class="step-text">Mulai</span>
+        </div>
+        <div class="step-line" id="line-1"></div>
+        <div class="step-node" id="nav-step-1">
+          <span>1</span><span class="step-text">Misi Waktu</span>
+        </div>
+        <div class="step-line" id="line-2"></div>
+        <div class="step-node" id="nav-step-2">
+          <span>2</span><span class="step-text">Jikoshoukai</span>
+        </div>
+        <div class="step-line" id="line-3"></div>
+        <div class="step-node" id="nav-step-3">
+          <span>3</span><span class="step-text">Respon</span>
+        </div>
+        <div class="step-line" id="line-4"></div>
+        <div class="step-node" id="nav-step-4">
+          <span>🏆</span><span class="step-text">Hasil</span>
+        </div>
+      </nav>
+
+      <!-- Indikator Skor & Tombol Audio -->
+      <div class="hud-controls">
+        <div class="score-pill" title="Skor Saat Ini">
+          <span>⭐</span>
+          <span id="hud-score">0</span>
+          <span style="font-weight: 600; font-size: 0.78rem; opacity: 0.8">/ 100</span>
+        </div>
+        <button type="button" class="btn-icon" id="btn-audio-toggle" title="Aktifkan/Matikan Suara" aria-label="Toggle Efek Suara">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+    <!-- ========================================================================
+         HALAMAN 1: HALAMAN PEMBUKA
+         ======================================================================== -->
+    <section id="screen-intro" class="screen active anim-enter">
+      <div class="card">
+        <div class="hero-grid">
+          <div>
+            <div class="card-header-tag">🇯🇵 Bahasa Jepang • Fase F / Kelas 11</div>
+            <h1>Sakura Gakuen: Misi Aisatsu &amp; Perkenalan</h1>
+            <p class="subtitle">
+              Selamat datang siswa pertukaran pelajar! Kuasai salam sapaan (<em>Aisatsu</em>) dan tata cara perkenalan diri (<em>Jikoshoukai</em>) dalam kehidupan sekolah di Jepang melalui 3 misi interaktif.
+            </p>
+
+            <div class="meta-chips">
+              <span class="meta-chip">📚 Materi: Aisatsu</span>
+              <span class="meta-chip">🤝 Subunit: Perkenalan</span>
+              <span class="meta-chip">🎯 3 Misi Pathway</span>
+            </div>
+
+            <div class="player-input-box">
+              <label for="player-name-input">Masukkan Nama Panggilanmu (Opsional):</label>
+              <input
+                type="text"
+                id="player-name-input"
+                class="text-input"
+                placeholder="Contoh: Budi / Aisyah / Kenji..."
+                maxlength="24"
+              />
+            </div>
+
+            <button type="button" class="btn btn-primary" id="btn-to-instructions" style="width: 100%">
+              <span>Mulai Petualangan Sekolah</span>
+              <span>➔</span>
+            </button>
+          </div>
+
+          <!-- Ilustrasi SVG Sekolah Jepang Bergaya Anime -->
+          <div class="hero-illustration anim-float">
+            <svg viewBox="0 0 400 310" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Gerbang Sekolah Jepang Sakura Gakuen">
+              <!-- Langit & Gunung Fuji -->
+              <defs>
+                <linearGradient id="fujiGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="35%" stop-color="#e0f2fe" />
+                  <stop offset="36%" stop-color="#60a5fa" />
+                  <stop offset="100%" stop-color="#2563eb" />
+                </linearGradient>
+              </defs>
+              <circle cx="330" cy="58" r="26" fill="#fef08a" opacity="0.9" />
+              <polygon points="180,195 275,85 370,195" fill="url(#fujiGrad)" opacity="0.85" />
+              <!-- Awan Anime -->
+              <path d="M40 70 Q55 50 75 65 Q95 50 110 70 Z" fill="#ffffff" opacity="0.85" />
+              <path d="M140 48 Q155 34 170 46 Q185 35 198 48 Z" fill="#ffffff" opacity="0.75" />
+
+              <!-- Gedung Sekolah Jepang -->
+              <rect x="45" y="110" width="210" height="110" rx="6" fill="#fffbeb" stroke="#cbd5e1" stroke-width="2" />
+              <rect x="40" y="102" width="220" height="12" rx="4" fill="#dc2626" />
+              <!-- Jam Sekolah Klasik -->
+              <circle cx="150" cy="134" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" />
+              <line x1="150" y1="134" x2="150" y2="125" stroke="#1e293b" stroke-width="2" stroke-linecap="round" />
+              <line x1="150" y1="134" x2="157" y2="134" stroke="#e11d48" stroke-width="2" stroke-linecap="round" />
+              <!-- Jendela Kelas -->
+              <g fill="#7dd3fc" stroke="#64748b" stroke-width="1.5">
+                <rect x="65" y="130" width="24" height="28" rx="2" />
+                <rect x="100" y="130" width="24" height="28" rx="2" />
+                <rect x="176" y="130" width="24" height="28" rx="2" />
+                <rect x="211" y="130" width="24" height="28" rx="2" />
+                <rect x="65" y="170" width="24" height="28" rx="2" />
+                <rect x="100" y="170" width="24" height="28" rx="2" />
+                <rect x="176" y="170" width="24" height="28" rx="2" />
+                <rect x="211" y="170" width="24" height="28" rx="2" />
+              </g>
+              <!-- Pintu Masuk -->
+              <rect x="136" y="178" width="28" height="42" rx="2" fill="#92400e" />
+
+              <!-- Halaman & Gerbang Sekolah -->
+              <rect x="0" y="220" width="400" height="90" fill="#fde68a" opacity="0.45" />
+              <rect x="0" y="245" width="400" height="65" fill="#94a3b8" opacity="0.3" />
+              <!-- Pilar Gerbang -->
+              <rect x="62" y="195" width="22" height="65" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="2" />
+              <rect x="68" y="205" width="10" height="42" fill="#ffffff" stroke="#94a3b8" />
+              <text x="73" y="218" font-size="8" font-weight="bold" fill="#1e293b" text-anchor="middle">桜</text>
+              <text x="73" y="229" font-size="8" font-weight="bold" fill="#1e293b" text-anchor="middle">学</text>
+              <text x="73" y="240" font-size="8" font-weight="bold" fill="#1e293b" text-anchor="middle">園</text>
+
+              <!-- Pohon Sakura Rimbun -->
+              <path d="M325 255 Q320 215 335 185" stroke="#78350f" stroke-width="10" fill="none" stroke-linecap="round" />
+              <circle cx="315" cy="165" r="36" fill="#f9a8d4" />
+              <circle cx="350" cy="160" r="32" fill="#f472b6" />
+              <circle cx="332" cy="140" r="34" fill="#fbcfe8" />
+              <circle cx="295" cy="180" r="24" fill="#fbcfe8" />
+
+              <!-- Karakter Siswa Anime Menyapa -->
+              <g transform="translate(185, 198)">
+                <!-- Badan Seragam -->
+                <path d="M12 45 L38 45 L44 82 L6 82 Z" fill="#1e3a8a" />
+                <polygon points="25,45 19,58 31,58" fill="#ffffff" />
+                <line x1="25" y1="48" x2="25" y2="64" stroke="#e11d48" stroke-width="3" />
+                <!-- Kepala & Rambut -->
+                <circle cx="25" cy="26" r="17" fill="#fed7aa" />
+                <path d="M8 25 Q8 6 25 6 Q42 6 42 25 Q36 16 25 18 Q14 16 8 25 Z" fill="#1e293b" />
+                <!-- Mata & Senyum -->
+                <circle cx="19" cy="26" r="2.2" fill="#0f172a" />
+                <circle cx="31" cy="26" r="2.2" fill="#0f172a" />
+                <path d="M21 33 Q25 37 29 33" stroke="#e11d48" stroke-width="2" fill="none" stroke-linecap="round" />
+                <!-- Tangan Melambai -->
+                <path d="M38 50 Q52 38 48 25" stroke="#fed7aa" stroke-width="6" fill="none" stroke-linecap="round" />
+              </g>
+
+              <!-- Balon Kata Salam -->
+              <rect x="225" y="185" width="96" height="28" rx="14" fill="#ffffff" stroke="#e11d48" stroke-width="2" />
+              <text x="273" y="203" font-size="11" font-weight="800" fill="#e11d48" text-anchor="middle">おはよう！</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         HALAMAN 2: INSTRUKSI PERMAINAN & PETA JALUR MISI
+         ======================================================================== -->
+    <section id="screen-instructions" class="screen anim-enter">
+      <div class="card">
+        <div class="card-header-tag">🗺️ Panduan &amp; Peta Jalur Misi</div>
+        <h2>Halo, <span id="display-player-name" style="color: var(--primary)">Siswa Baru</span>! Siap Memulai?</h2>
+        <p class="subtitle">
+          Pelajari aturan main dan jalur misi di bawah ini sebelum memasuki kelas di Sakura Gakuen.
+        </p>
+
+        <div class="instruction-grid">
+          <div class="info-box">
+            <div class="info-box-icon">🎯</div>
+            <h3>Tujuan Belajar</h3>
+            <p>Membedakan penggunaan salam (<em>Aisatsu</em>) berdasarkan waktu, situasi sopan santun, dan struktur perkenalan diri.</p>
+          </div>
+          <div class="info-box">
+            <div class="info-box-icon">⭐</div>
+            <h3>Sistem Poin (Maks. 100)</h3>
+            <p>Misi 1 bernilai <strong>40 poin</strong>, Misi 2 bernilai <strong>30 poin</strong>, dan Misi 3 bernilai <strong>30 poin</strong>.</p>
+          </div>
+          <div class="info-box">
+            <div class="info-box-icon">💡</div>
+            <h3>Umpan Balik Langsung</h3>
+            <p>Setiap jawaban akan langsung memunculkan penjelasan budaya &amp; tata bahasa Jepang agar kamu cepat paham.</p>
+          </div>
+        </div>
+
+        <div class="pathway-map">
+          <div class="pathway-map-title">
+            <span>🚩</span>
+            <span>Jalur Petualangan Misi (Pathway)</span>
+          </div>
+          <div class="pathway-cards">
+            <div class="path-card unlocked">
+              <span class="path-badge">MISI 1 • 40 POIN</span>
+              <h4>Misi Waktu &amp; Situasi</h4>
+              <p>Amati 4 adegan waktu sekolah (pagi, siang, malam, situasi sopan) dan pilih salam Jepang yang tepat.</p>
+            </div>
+            <div class="path-card unlocked">
+              <span class="path-badge">MISI 2 • 30 POIN</span>
+              <h4>Misi Jikoshoukai</h4>
+              <p>Susun urutan kalimat perkenalan diri di depan kelas secara runtut (2 ronde: formal &amp; teman sebaya).</p>
+            </div>
+            <div class="path-card unlocked">
+              <span class="path-badge">MISI 3 • 30 POIN</span>
+              <h4>Misi Ujaran &amp; Respon</h4>
+              <p>Jodohkan 5 ungkapan harian Jepang dengan balasan/respon percakapan yang paling tepat.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between">
+          <button type="button" class="btn btn-outline" id="btn-back-intro">
+            <span>⬅ Kembali</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-start-mission-1">
+            <span>Mulai Misi 1: Waktu &amp; Situasi</span>
+            <span>🚀</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         HALAMAN 3: MISI 1 - WAKTU & SITUASI (KLIK JAWABAN BERBASIS CERITA)
+         ======================================================================== -->
+    <section id="screen-mission-1" class="screen anim-enter">
+      <div class="card">
+        <div class="progress-bar-wrap">
+          <span class="card-header-tag" style="margin-bottom: 0">Misi 1 / 3 • Waktu &amp; Situasi</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="m1-progress-bar"></div>
+          </div>
+          <span style="font-size: 0.85rem; font-weight: 800; color: var(--text-muted)" id="m1-counter">Adegan 1 / 4</span>
+        </div>
+
+        <h2 id="m1-title">Adegan 1: Pagi Hari di Gerbang Sekolah</h2>
+        <p class="subtitle" id="m1-instruction">Perhatikan jam, latar suasana, dan dialog karakter berikut, lalu pilih salam yang paling tepat!</p>
+
+        <div class="scene-stage" id="m1-stage">
+          <div class="scene-visual-box" id="m1-svg-holder">
+            <!-- Ilustrasi SVG Dinamis diisi melalui JS -->
+          </div>
+          <div>
+            <div class="time-pill" id="m1-time-badge">⏰ Pukul 07:15 Pagi • Gerbang Sekolah</div>
+            <div class="dialogue-bubble">
+              <div class="speaker-name" id="m1-speaker">Tanaka-sensei (Guru)</div>
+              <p id="m1-story-text">
+                Kamu baru saja tiba di gerbang Sakura Gakuen pada pagi hari yang cerah dan berpapasan dengan Tanaka-sensei. Apa yang kamu ucapkan?
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="options-grid" id="m1-options-grid">
+          <!-- Pilihan tombol diisi melalui JS -->
+        </div>
+
+        <!-- Umpan Balik Langsung Misi 1 -->
+        <div class="feedback-panel" id="m1-feedback">
+          <div class="feedback-header">
+            <span id="m1-fb-title">✅ Tepat Sekali! (+10 Poin)</span>
+          </div>
+          <div class="feedback-body" id="m1-fb-desc"></div>
+          <button type="button" class="btn btn-primary" id="btn-m1-next">
+            <span>Lanjut ke Adegan Berikutnya ➔</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         HALAMAN 4: MISI 2 - JIKOSHOUKAI (MENGURUTKAN KALIMAT PERKENALAN)
+         ======================================================================== -->
+    <section id="screen-mission-2" class="screen anim-enter">
+      <div class="card">
+        <div class="progress-bar-wrap">
+          <span class="card-header-tag" style="margin-bottom: 0">Misi 2 / 3 • Perkenalan Diri (Jikoshoukai)</span>
+          <span class="round-badge" style="margin-bottom: 0" id="m2-round-badge">Ronde 1 / 2: Perkenalan Formal</span>
+        </div>
+
+        <h2 id="m2-title">Susun Kalimat Perkenalan Diri di Depan Kelas</h2>
+        <p class="subtitle" id="m2-desc">
+          Klik kartu frasa di bawah (atau seret/drag ke kotak urutan) untuk menyusun perkenalan diri Bahasa Jepang yang benar dari awal hingga akhir.
+        </p>
+
+        <!-- Area Urutan Jawaban Pemain -->
+        <div class="drop-zone-area" id="m2-dropzone">
+          <div class="drop-zone-label">
+            <span>📋 Urutan Perkenalanmu (Klik frasa di sini untuk mengembalikan):</span>
+            <span id="m2-slot-count">0 / 4 Bagian</span>
+          </div>
+          <div class="sentence-slots" id="m2-slots">
+            <!-- Slot terisi diisi melalui JS -->
+          </div>
+        </div>
+
+        <!-- Bank Frasa Acak -->
+        <div class="word-bank">
+          <div class="drop-zone-label" style="color: #881337">
+            <span>🧩 Pilihan Blok Kalimat (Klik untuk memasukkan ke urutan):</span>
+          </div>
+          <div class="bank-list" id="m2-bank">
+            <!-- Kartu frasa acak diisi melalui JS -->
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <button type="button" class="btn btn-outline" id="btn-m2-reset">
+            <span>🔄 Reset Susunan</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-m2-check" disabled>
+            <span>Periksa Urutan Kalimat ✔</span>
+          </button>
+        </div>
+
+        <!-- Umpan Balik Langsung Misi 2 -->
+        <div class="feedback-panel" id="m2-feedback">
+          <div class="feedback-header">
+            <span id="m2-fb-title"></span>
+          </div>
+          <div class="feedback-body" id="m2-fb-desc"></div>
+          <button type="button" class="btn btn-primary" id="btn-m2-next">
+            <span>Lanjut ➔</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         HALAMAN 5: MISI 3 - MENJODOHKAN UJARAN & RESPON
+         ======================================================================== -->
+    <section id="screen-mission-3" class="screen anim-enter">
+      <div class="card">
+        <div class="progress-bar-wrap">
+          <span class="card-header-tag" style="margin-bottom: 0">Misi 3 / 3 • Ujaran &amp; Respon Harian</span>
+          <span class="round-badge" style="margin-bottom: 0" id="m3-match-counter">Terjodohkan: 0 / 5</span>
+        </div>
+
+        <h2>Jodohkan Salam/Ujaran dengan Respon yang Tepat</h2>
+        <p class="subtitle">
+          Klik satu kartu ujaran di <strong>kolom kiri</strong>, lalu klik pasangan respon atau arti konteksnya di <strong>kolom kanan</strong>.
+        </p>
+
+        <div class="matching-grid">
+          <div>
+            <div class="match-col-title">🇯🇵 Ujaran / Salam (Aisatsu)</div>
+            <div class="match-list" id="m3-left-list"></div>
+          </div>
+          <div>
+            <div class="match-col-title">💬 Respon / Konteks Penggunaan</div>
+            <div class="match-list" id="m3-right-list"></div>
+          </div>
+        </div>
+
+        <!-- Umpan Balik Instan Tiap Pasangan & Akhir Misi 3 -->
+        <div class="feedback-panel" id="m3-feedback">
+          <div class="feedback-header">
+            <span id="m3-fb-title"></span>
+          </div>
+          <div class="feedback-body" id="m3-fb-desc"></div>
+          <button type="button" class="btn btn-primary" id="btn-to-results" style="display: none">
+            <span>Lihat Hasil &amp; Skor Akhir 🏆</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         HALAMAN 6 & 7: HASIL AKHIR & SKOR AKHIR
+         ======================================================================== -->
+    <section id="screen-results" class="screen anim-enter">
+      <div class="card">
+        <div class="result-banner">
+          <div class="rank-medal" id="res-medal">🏆</div>
+          <div class="card-header-tag" id="res-rank-badge">PREDIKAT: MASTER AISATSU</div>
+          <h2>Selamat Menyelesaikan Petualangan, <span id="res-player-name" style="color: var(--primary)">Siswa</span>!</h2>
+          <div class="final-score-big"><span id="res-total-score">100</span> <span style="font-size: 1.2rem; color: var(--text-muted)">/ 100 Poin</span></div>
+          <p id="res-message" style="max-width: 560px; margin: 0 auto; color: #334155; font-weight: 500">
+            Luar biasa! Kamu telah menguasai salam sapaan Jepang dan tata cara perkenalan diri dengan sangat baik.
+          </p>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="breakdown-item">
+            <div class="m-label">Misi 1: Waktu &amp; Situasi</div>
+            <div class="m-val" id="res-m1-score">40 / 40</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="m-label">Misi 2: Jikoshoukai</div>
+            <div class="m-val" id="res-m2-score">30 / 30</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="m-label">Misi 3: Ujaran &amp; Respon</div>
+            <div class="m-val" id="res-m3-score">30 / 30</div>
+          </div>
+        </div>
+
+        <div class="summary-notes">
+          <strong>📌 Ringkasan Materi Aisatsu &amp; Perkenalan yang Telah Dipelajari:</strong>
+          <ul>
+            <li><strong>Salam Waktu:</strong> <em>Ohayou gozaimasu</em> (pagi), <em>Konnichiwa</em> (siang), <em>Konbanwa</em> (malam), <em>Oyasuminasai</em> (selamat tidur).</li>
+            <li><strong>Struktur Jikoshoukai:</strong> Salam pembuka (<em>Hajimemashite</em>) → Nama (<em>Watashi wa ... desu</em>) → Asal/Kelas (<em>... kara kimashita</em>) → Penutup (<em>Douzo yoroshiku onegaishimasu</em>).</li>
+            <li><strong>Ujaran &amp; Respon Harian:</strong> <em>Ittekimasu ↔ Itterasshai</em>, <em>Tadaima ↔ Okaerinasai</em>, <em>Arigatou gozaimasu ↔ Douitashimashite</em>, <em>Sumimasen ↔ Iie, daijoubu desu</em>.</li>
+          </ul>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap">
+          <button type="button" class="btn btn-primary" id="btn-restart-game">
+            <span>🔄 Main Ulang dari Awal</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       MODUL 1: WEB AUDIO API SOUND SYNTHESIZER (100% OFFLINE TANPA FILE AUDIO)
+       ========================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function getContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+        return ctx;
+      }
+
+      function playTone(freq, type, duration, delay = 0, volume = 0.15) {
+        if (muted) return;
+        const audioCtx = getContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        click() {
+          playTone(520, 'sine', 0.08, 0, 0.12);
+        },
+        correct() {
+          playTone(587.33, 'triangle', 0.14, 0, 0.18);    // D5
+          playTone(880.00, 'triangle', 0.24, 0.11, 0.18); // A5
+        },
+        wrong() {
+          playTone(230, 'sawtooth', 0.16, 0, 0.12);
+          playTone(185, 'sawtooth', 0.22, 0.12, 0.12);
+        },
+        fanfare() {
+          const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+          notes.forEach((n, idx) => {
+            playTone(n, 'triangle', 0.22, idx * 0.11, 0.18);
+          });
+        },
+        toggleMute() {
+          muted = !muted;
+          return muted;
+        },
+        isMuted() {
+          return muted;
+        }
+      };
+    })();
+
+    /* ==========================================================================
+       MODUL 2: BANK DATA MATERI PEMBELAJARAN BAHASA JEPANG (AISATSU)
+       ========================================================================== */
+    const MISSION_1_DATA = [
+      {
+        title: "Adegan 1: Pagi Hari di Gerbang Sekolah",
+        timeBadge: "⏰ Pukul 07:15 Pagi • Gerbang Sakura Gakuen",
+        speaker: "Tanaka-sensei (Guru Bahasa Jepang)",
+        story: "Matahari pagi bersinar cerah. Kamu baru tiba di gerbang sekolah dan berpapasan dengan Tanaka-sensei. Salam sopan apa yang harus kamu ucapkan kepada guru?",
+        svg: `
+          <svg viewBox="0 0 320 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="200" fill="#bae6fd"/>
+            <circle cx="265" cy="45" r="24" fill="#fde047"/>
+            <rect y="140" width="320" height="60" fill="#cbd5e1"/>
+            <rect x="35" y="95" width="22" height="55" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+            <!-- Guru -->
+            <g transform="translate(135, 75)">
+              <rect x="8" y="38" width="34" height="45" rx="6" fill="#334155"/>
+              <circle cx="25" cy="20" r="15" fill="#fed7aa"/>
+              <path d="M10 18 Q25 4 40 18" fill="#1e293b"/>
+              <rect x="14" y="17" width="8" height="5" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+              <rect x="28" y="17" width="8" height="5" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+              <path d="M20 27 Q25 31 30 27" stroke="#0f172a" stroke-width="1.8" fill="none"/>
+            </g>
+            <rect x="185" y="65" width="105" height="26" rx="13" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+            <text x="237" y="82" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">おはようございます</text>
+          </svg>
+        `,
+        options: [
+          { kana: "おはようございます", romaji: "Ohayou gozaimasu", meaning: "Selamat pagi (sopan/formal)", correct: true },
+          { kana: "こんにちは", romaji: "Konnichiwa", meaning: "Selamat siang / Halo", correct: false },
+          { kana: "こんばんは", romaji: "Konbanwa", meaning: "Selamat malam", correct: false },
+          { kana: "おやすみなさい", romaji: "Oyasuminasai", meaning: "Selamat beristirahat / tidur", correct: false }
+        ],
+        explanation: "<strong>Ohayou gozaimasu (おはようございます)</strong> digunakan untuk menyapa selamat pagi secara sopan kepada guru atau orang yang lebih tua. Jika hanya sesama teman akrab, cukup ucapkan <em>Ohayou</em>."
+      },
+      {
+        title: "Adegan 2: Jam Istirahat Siang di Koridor",
+        timeBadge: "☀️ Pukul 12:30 Siang • Koridor Kelas 11-A",
+        speaker: "Sakura-san (Teman Sekelas)",
+        story: "Saat jam istirahat makan siang di koridor sekolah, kamu bertemu dengan Sakura-san dari kelas sebelah yang belum sempat kamu sapa hari ini. Salam apa yang tepat?",
+        svg: `
+          <svg viewBox="0 0 320 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="200" fill="#fef9c3"/>
+            <rect x="20" y="25" width="75" height="80" fill="#7dd3fc" stroke="#94a3b8" stroke-width="3"/>
+            <rect x="225" y="25" width="75" height="80" fill="#7dd3fc" stroke="#94a3b8" stroke-width="3"/>
+            <rect y="145" width="320" height="55" fill="#fde68a"/>
+            <!-- Siswi Sakura -->
+            <g transform="translate(135, 72)">
+              <path d="M10 38 L40 38 L46 82 L4 82 Z" fill="#1e40af"/>
+              <polygon points="25,38 18,52 32,52" fill="#f43f5e"/>
+              <circle cx="25" cy="20" r="15" fill="#fed7aa"/>
+              <path d="M8 22 Q8 4 25 4 Q42 4 42 22 L44 38 L37 38 L37 22 Q25 14 13 22 L13 38 L6 38 Z" fill="#4c1d95"/>
+              <circle cx="20" cy="21" r="2" fill="#0f172a"/>
+              <circle cx="30" cy="21" r="2" fill="#0f172a"/>
+              <path d="M21 27 Q25 31 29 27" stroke="#e11d48" stroke-width="2" fill="none"/>
+            </g>
+            <rect x="190" y="62" width="95" height="26" rx="13" fill="#fff" stroke="#e11d48" stroke-width="2"/>
+            <text x="237" y="79" font-size="11" font-weight="bold" fill="#e11d48" text-anchor="middle">こんにちは！</text>
+          </svg>
+        `,
+        options: [
+          { kana: "さようなら", romaji: "Sayounara", meaning: "Selamat tinggal", correct: false },
+          { kana: "こんにちは", romaji: "Konnichiwa", meaning: "Selamat siang / Halo", correct: true },
+          { kana: "ただいま", romaji: "Tadaima", meaning: "Saya pulang", correct: false },
+          { kana: "いただきます", romaji: "Itadakimasu", meaning: "Selamat makan", correct: false }
+        ],
+        explanation: "<strong>Konnichiwa (こんにちは)</strong> digunakan untuk menyapa pada siang hingga sore hari (sekitar pukul 10.30 hingga menjelang matahari terbenam)."
+      },
+      {
+        title: "Adegan 3: Kegiatan Klub Selesai Menjelang Malam",
+        timeBadge: "🌙 Pukul 18:30 Malam • Halaman Depan Sekolah",
+        speaker: "Kenji-kun (Ketua Klub)",
+        story: "Langit sudah gelap dan lampu jalan menyala setelah latihan klub selesai. Kamu berpapasan dengan Kenji-kun di dekat parkiran sepeda sebelum pulang. Salam apa yang diucapkan?",
+        svg: `
+          <svg viewBox="0 0 320 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="200" fill="#1e293b"/>
+            <circle cx="55" cy="42" r="16" fill="#fef08a"/>
+            <circle cx="120" cy="30" r="2" fill="#fff"/>
+            <circle cx="240" cy="35" r="2" fill="#fff"/>
+            <circle cx="280" cy="55" r="2" fill="#fff"/>
+            <rect y="145" width="320" height="55" fill="#334155"/>
+            <!-- Siswa Kenji -->
+            <g transform="translate(135, 74)">
+              <rect x="9" y="38" width="32" height="44" rx="4" fill="#0f172a"/>
+              <circle cx="25" cy="20" r="15" fill="#fed7aa"/>
+              <path d="M9 18 Q16 3 25 6 Q34 3 41 18 Q32 12 25 14 Q18 12 9 18 Z" fill="#020617"/>
+              <circle cx="20" cy="21" r="2" fill="#0f172a"/>
+              <circle cx="30" cy="21" r="2" fill="#0f172a"/>
+              <path d="M21 27 Q25 30 29 27" stroke="#0f172a" stroke-width="1.8" fill="none"/>
+            </g>
+            <rect x="190" y="64" width="95" height="26" rx="13" fill="#fff" stroke="#f59e0b" stroke-width="2"/>
+            <text x="237" y="81" font-size="11" font-weight="bold" fill="#b45309" text-anchor="middle">こんばんは！</text>
+          </svg>
+        `,
+        options: [
+          { kana: "おはようございます", romaji: "Ohayou gozaimasu", meaning: "Selamat pagi", correct: false },
+          { kana: "こんばんは", romaji: "Konbanwa", meaning: "Selamat malam", correct: true },
+          { kana: "はじめまして", romaji: "Hajimemashite", meaning: "Perkenalkan (pertama bertemu)", correct: false },
+          { kana: "ごちそうさまでした", romaji: "Gochisousama deshita", meaning: "Terima kasih atas hidangannya", correct: false }
+        ],
+        explanation: "<strong>Konbanwa (こんばんは)</strong> adalah salam sapaan saat bertemu orang lain pada malam hari (setelah matahari terbenam)."
+      },
+      {
+        title: "Adegan 4: Tidak Sengaja Menjatuhkan Buku Teman",
+        timeBadge: "📚 Situasi Sopan Santun • Ruang Perpustakaan",
+        speaker: "Yuki-san (Petugas Perpustakaan)",
+        story: "Saat berbalik badan di perpustakaan, tasmu tidak sengaja menyenggol tumpukan buku milik Yuki-san hingga terjatuh. Ujaran apa yang paling tepat kamu ucapkan?",
+        svg: `
+          <svg viewBox="0 0 320 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="200" fill="#f1f5f9"/>
+            <rect x="25" y="25" width="70" height="120" fill="#cbd5e1"/>
+            <rect y="145" width="320" height="55" fill="#e2e8f0"/>
+            <!-- Buku Jatuh -->
+            <rect x="95" y="138" width="28" height="8" rx="2" fill="#e11d48" transform="rotate(-12 95 138)"/>
+            <rect x="108" y="144" width="28" height="8" rx="2" fill="#2563eb"/>
+            <!-- Karakter Membungkuk Sopan -->
+            <g transform="translate(155, 78)">
+              <path d="M12 38 L38 38 L42 80 L8 80 Z" fill="#1e3a8a"/>
+              <circle cx="25" cy="21" r="15" fill="#fed7aa"/>
+              <path d="M10 19 Q25 4 40 19" fill="#1e293b"/>
+              <path d="M17 21 L22 23 M33 21 L28 23" stroke="#0f172a" stroke-width="1.8"/>
+              <circle cx="25" cy="29" r="2.5" fill="#e11d48"/>
+            </g>
+            <rect x="198" y="62" width="102" height="26" rx="13" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+            <text x="249" y="79" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">すみません！</text>
+          </svg>
+        `,
+        options: [
+          { kana: "すみません", romaji: "Sumimasen", meaning: "Permisi / Maaf", correct: true },
+          { kana: "おやすみなさい", romaji: "Oyasuminasai", meaning: "Selamat tidur", correct: false },
+          { kana: "おかえりなさい", romaji: "Okaerinasai", meaning: "Selamat datang kembali", correct: false },
+          { kana: "いってきます", romaji: "Ittekimasu", meaning: "Saya berangkat", correct: false }
+        ],
+        explanation: "<strong>Sumimasen (すみません)</strong> digunakan untuk meminta maaf atas kesalahan ringan maupun untuk menyapa 'permisi' sebelum bertanya."
+      }
+    ];
+
+    const MISSION_2_ROUNDS = [
+      {
+        roundTitle: "Ronde 1 / 2: Perkenalan Resmi di Depan Kelas",
+        desc: "Kamu berdiri di depan kelas 11-A untuk memperkenalkan diri pertama kali kepada wali kelas dan teman-teman baru. Susun 4 bagian kalimat di bawah ini secara berurutan!",
+        phrases: [
+          { id: "r1-1", order: 1, jp: "はじめまして。", romaji: "Hajimemashite.", meaning: "Salam pembuka: Perkenalkan (pertama kali bertemu)." },
+          { id: "r1-2", order: 2, jp: "わたしは [Nama] です。", romaji: "Watashi wa [Nama] desu.", meaning: "Menyebutkan nama diri: Saya adalah [Nama]." },
+          { id: "r1-3", order: 3, jp: "インドネシアから きました。", romaji: "Indoneshia kara kimashita.", meaning: "Menyebutkan asal: Saya berasal/datang dari Indonesia." },
+          { id: "r1-4", order: 4, jp: "どうぞ よろしく おねがいします。", romaji: "Douzo yoroshiku onegaishimasu.", meaning: "Salam penutup: Senang berkenalan / Mohon bantuannya." }
+        ],
+        explanation: "Urutan standar <strong>Jikoshoukai</strong> di Jepang selalu diawali dengan <em>Hajimemashite</em>, diikuti nama (<em>Watashi wa ... desu</em>), informasi tambahan seperti asal/kelas (<em>... kara kimashita</em>), dan ditutup dengan <em>Douzo yoroshiku onegaishimasu</em>."
+      },
+      {
+        roundTitle: "Ronde 2 / 2: Perkenalan Singkat di Klub Ekstrakurikuler",
+        desc: "Sekarang kamu memperkenalkan diri kepada anggota Klub Manga & Anime. Susun kembali urutan kalimat perkenalan diri berikut dengan tepat!",
+        phrases: [
+          { id: "r2-1", order: 1, jp: "はじめまして、みなさん。", romaji: "Hajimemashite, minasan.", meaning: "Salam pembuka: Perkenalkan, semuanya." },
+          { id: "r2-2", order: 2, jp: "11ねんせいの [Nama] です。", romaji: "Juuichi-nensei no [Nama] desu.", meaning: "Identitas kelas & nama: Saya [Nama] dari kelas 11." },
+          { id: "r2-3", order: 3, jp: "アニメが だいすきです。", romaji: "Anime ga daisuki desu.", meaning: "Hobi/kesukaan: Saya sangat menyukai anime." },
+          { id: "r2-4", order: 4, jp: "よろしく おねがいします。", romaji: "Yoroshiku onegaishimasu.", meaning: "Salam penutup: Mohon kerja samanya / Senang berkenalan." }
+        ],
+        explanation: "Bagus sekali! Meskipun menambahkan keterangan tingkat kelas (<em>Juuichi-nensei</em>) dan hobi (<em>Anime ga daisuki desu</em>), kerangka utama tetap: <strong>Salam Pembuka → Nama → Keterangan Diri → Salam Penutup</strong>."
+      }
+    ];
+
+    const MISSION_3_PAIRS = [
+      {
+        id: "p1",
+        leftJp: "いってきます (Ittekimasu)",
+        leftHint: "Diucapkan saat hendak berangkat dari rumah",
+        rightJp: "いってらっしゃい (Itterasshai)",
+        rightHint: "Respon: Hati-hati di jalan / Selamat berangkat",
+        note: "<strong>Ittekimasu</strong> (Saya berangkat) selalu dijawab dengan <strong>Itterasshai</strong> (Selamat jalan/hati-hati)."
+      },
+      {
+        id: "p2",
+        leftJp: "ただいま (Tadaima)",
+        leftHint: "Diucapkan saat baru tiba kembali ke rumah",
+        rightJp: "おかえりなさい (Okaerinasai)",
+        rightHint: "Respon: Selamat datang kembali di rumah",
+        note: "<strong>Tadaima</strong> (Saya pulang) dijawab oleh anggota keluarga di rumah dengan <strong>Okaerinasai</strong> (Selamat pulang/datang kembali)."
+      },
+      {
+        id: "p3",
+        leftJp: "おげんきですか (Ogenki desu ka)",
+        leftHint: "Menanyakan kabar: Apa kabar?",
+        rightJp: "はい、げんきです (Hai, genki desu)",
+        rightHint: "Respon: Ya, saya sehat / baik-baik saja",
+        note: "Jika seseorang bertanya <strong>Ogenki desu ka?</strong>, jawaban sopan standar adalah <strong>Hai, genki desu</strong>."
+      },
+      {
+        id: "p4",
+        leftJp: "ありがとうございます (Arigatou gozaimasu)",
+        leftHint: "Mengucapkan terima kasih dengan sopan",
+        rightJp: "どういたしまして (Douitashimashite)",
+        rightHint: "Respon: Sama-sama / Terima kasih kembali",
+        note: "Balasan resmi untuk <strong>Arigatou gozaimasu</strong> adalah <strong>Douitashimashite</strong> (Sama-sama)."
+      },
+      {
+        id: "p5",
+        leftJp: "すみません (Sumimasen)",
+        leftHint: "Meminta maaf atas ketidaksengajaan ringan",
+        rightJp: "いいえ、だいじょうぶです (Iie, daijoubu desu)",
+        rightHint: "Respon: Tidak apa-apa / Tidak masalah",
+        note: "Untuk menenangkan teman yang meminta maaf (<strong>Sumimasen</strong>), gunakan <strong>Iie, daijoubu desu</strong> (Tidak apa-apa)."
+      }
+    ];
+
+    /* ==========================================================================
+       MODUL 3: STATE MANAJEMEN & LOGIKA PERMAINAN
+       ========================================================================== */
+    const state = {
+      playerName: "Siswa Baru",
+      currentScreen: "screen-intro",
+      scores: {
+        m1: 0, // Maks 40 (4 soal x 10 poin)
+        m2: 0, // Maks 30 (2 ronde x 15 poin)
+        m3: 0  // Maks 30 (5 pasang x 6 poin)
+      },
+      m1Index: 0,
+      m1Answered: false,
+      m2RoundIndex: 0,
+      m2SelectedIds: [],
+      m2BankItems: [],
+      m2Submitted: false,
+      m3SelectedLeft: null,
+      m3MatchedIds: [],
+      m3FirstTryFlags: {}
+    };
+
+    function getTotalScore() {
+      return state.scores.m1 + state.scores.m2 + state.scores.m3;
+    }
+
+    function updateHUD() {
+      document.getElementById("hud-score").textContent = getTotalScore();
+    }
+
+    function updateStepper(activeStepIndex) {
+      for (let i = 0; i <= 4; i++) {
+        const node = document.getElementById(`nav-step-${i}`);
+        node.classList.remove("active", "completed");
+        if (i < activeStepIndex) {
+          node.classList.add("completed");
+        } else if (i === activeStepIndex) {
+          node.classList.add("active");
+        }
+      }
+      for (let l = 1; l <= 4; l++) {
+        const line = document.getElementById(`line-${l}`);
+        if (l <= activeStepIndex) {
+          line.classList.add("completed");
+        } else {
+          line.classList.remove("completed");
+        }
+      }
+    }
+
+    function showScreen(screenId, stepIndex) {
+      document.querySelectorAll(".screen").forEach((el) => {
+        el.classList.remove("active");
+      });
+      const target = document.getElementById(screenId);
+      target.classList.add("active");
+      // Restart animasi halus
+      target.classList.remove("anim-enter");
+      void target.offsetWidth;
+      target.classList.add("anim-enter");
+
+      state.currentScreen = screenId;
+      updateStepper(stepIndex);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* ==========================================================================
+       MODUL 4: LOGIKA MISI 1 (WAKTU & SITUASI)
+       ========================================================================== */
+    function renderMission1() {
+      const data = MISSION_1_DATA[state.m1Index];
+      state.m1Answered = false;
+
+      // Update indikator progres
+      const pct = ((state.m1Index + 1) / MISSION_1_DATA.length) * 100;
+      document.getElementById("m1-progress-bar").style.width = `${pct}%`;
+      document.getElementById("m1-counter").textContent = `Adegan ${state.m1Index + 1} / ${MISSION_1_DATA.length}`;
+
+      document.getElementById("m1-title").textContent = data.title;
+      document.getElementById("m1-time-badge").textContent = data.timeBadge;
+      document.getElementById("m1-speaker").textContent = data.speaker;
+      document.getElementById("m1-story-text").textContent = data.story;
+      document.getElementById("m1-svg-holder").innerHTML = data.svg;
+
+      const fb = document.getElementById("m1-feedback");
+      fb.classList.remove("show", "correct", "wrong");
+
+      const grid = document.getElementById("m1-options-grid");
+      grid.innerHTML = "";
+
+      const shuffledOptions = shuffleArray(data.options);
+      shuffledOptions.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `
+          <span class="jp-kana">${opt.kana}</span>
+          <span class="jp-romaji">${opt.romaji}</span>
+          <span class="id-meaning">${opt.meaning}</span>
+        `;
+        btn.addEventListener("click", () => handleMission1Select(btn, opt, data));
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleMission1Select(clickedBtn, opt, data) {
+      if (state.m1Answered) return;
+      state.m1Answered = true;
+
+      const allBtns = document.querySelectorAll("#m1-options-grid .option-btn");
+      allBtns.forEach((b) => (b.disabled = true));
+
+      const fb = document.getElementById("m1-feedback");
+      const fbTitle = document.getElementById("m1-fb-title");
+      const fbDesc = document.getElementById("m1-fb-desc");
+      const nextBtn = document.getElementById("btn-m1-next");
+
+      if (opt.correct) {
+        SoundFX.correct();
+        clickedBtn.classList.add("selected-correct", "anim-correct");
+        state.scores.m1 += 10;
+        updateHUD();
+        fb.className = "feedback-panel show correct";
+        fbTitle.textContent = "✅ Benar Sekali! (+10 Poin)";
+      } else {
+        SoundFX.wrong();
+        clickedBtn.classList.add("selected-wrong", "anim-wrong");
+        // Tandai jawaban yang benar
+        allBtns.forEach((b) => {
+          if (b.querySelector(".jp-romaji").textContent === data.options.find((o) => o.correct).romaji) {
+            b.classList.add("selected-correct");
+          }
+        });
+        fb.className = "feedback-panel show wrong";
+        fbTitle.textContent = "❌ Kurang Tepat! (+0 Poin)";
+      }
+
+      fbDesc.innerHTML = data.explanation;
+      nextBtn.innerHTML =
+        state.m1Index < MISSION_1_DATA.length - 1
+          ? "<span>Lanjut ke Adegan Berikutnya ➔</span>"
+          : "<span>Selesaikan Misi 1 &amp; Lanjut ke Misi 2 🚀</span>";
+    }
+
+    /* ==========================================================================
+       MODUL 5: LOGIKA MISI 2 (JIKOSHOUKAI - KLIK & DRAG-DROP)
+       ========================================================================== */
+    function initMission2Round() {
+      const round = MISSION_2_ROUNDS[state.m2RoundIndex];
+      state.m2SelectedIds = [];
+      state.m2Submitted = false;
+
+      // Personalisasi nama pemain pada kalimat perkenalan
+      const displayName = state.playerName || "Budi";
+      state.m2BankItems = shuffleArray(
+        round.phrases.map((p) => ({
+          ...p,
+          jp: p.jp.replace("[Nama]", displayName),
+          romaji: p.romaji.replace("[Nama]", displayName),
+          meaning: p.meaning.replace("[Nama]", displayName)
+        }))
+      );
+
+      document.getElementById("m2-round-badge").textContent = round.roundTitle;
+      document.getElementById("m2-desc").textContent = round.desc;
+      document.getElementById("m2-feedback").classList.remove("show", "correct", "wrong");
+      document.getElementById("btn-m2-reset").disabled = false;
+
+      renderMission2Board();
+    }
+
+    function renderMission2Board() {
+      const slotsEl = document.getElementById("m2-slots");
+      const bankEl = document.getElementById("m2-bank");
+      const totalNeeded = state.m2BankItems.length;
+
+      document.getElementById("m2-slot-count").textContent = `${state.m2SelectedIds.length} / ${totalNeeded} Bagian`;
+      document.getElementById("btn-m2-check").disabled =
+        state.m2SelectedIds.length !== totalNeeded || state.m2Submitted;
+
+      // Render slot urutan terisi
+      slotsEl.innerHTML = "";
+      if (state.m2SelectedIds.length === 0) {
+        slotsEl.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:24px 10px; font-size:0.9rem;">Klik atau seret blok kalimat dari bawah ke area ini secara berurutan (1 → 4)</div>`;
+      } else {
+        state.m2SelectedIds.forEach((id, idx) => {
+          const item = state.m2BankItems.find((x) => x.id === id);
+          const chip = document.createElement("div");
+          chip.className = "phrase-chip in-slot";
+          chip.innerHTML = `
+            <span class="step-num">${idx + 1}</span>
+            <div class="phrase-text-group">
+              <div class="phrase-jp">${item.jp} <span style="font-weight:600; color:#2563eb">(${item.romaji})</span></div>
+              <div class="phrase-sub">${item.meaning}</div>
+            </div>
+            ${!state.m2Submitted ? '<span style="font-size:0.8rem; color:#64748b;">✕ Hapus</span>' : ""}
+          `;
+          if (!state.m2Submitted) {
+            chip.addEventListener("click", () => {
+              SoundFX.click();
+              state.m2SelectedIds = state.m2SelectedIds.filter((sid) => sid !== id);
+              renderMission2Board();
+            });
+          }
+          slotsEl.appendChild(chip);
+        });
+      }
+
+      // Render bank frasa yang belum dipilih
+      bankEl.innerHTML = "";
+      state.m2BankItems.forEach((item) => {
+        if (state.m2SelectedIds.includes(item.id)) return;
+        const chip = document.createElement("div");
+        chip.className = "phrase-chip";
+        chip.draggable = !state.m2Submitted;
+        chip.innerHTML = `
+          <div class="phrase-text-group">
+            <div class="phrase-jp">${item.jp}</div>
+            <div class="phrase-sub">${item.romaji}</div>
+          </div>
+          <span style="color:var(--primary); font-weight:800;">+ Pilih</span>
+        `;
+
+        // Klik untuk memindahkan
+        chip.addEventListener("click", () => {
+          if (state.m2Submitted) return;
+          SoundFX.click();
+          state.m2SelectedIds.push(item.id);
+          renderMission2Board();
+        });
+
+        // Dukungan Drag & Drop Desktop
+        chip.addEventListener("dragstart", (e) => {
+          e.dataTransfer.setData("text/plain", item.id);
+        });
+
+        bankEl.appendChild(chip);
+      });
+    }
+
+    function setupMission2Dropzone() {
+      const dz = document.getElementById("m2-dropzone");
+      dz.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if (!state.m2Submitted) dz.classList.add("drag-over");
+      });
+      dz.addEventListener("dragleave", () => {
+        dz.classList.remove("drag-over");
+      });
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dz.classList.remove("drag-over");
+        if (state.m2Submitted) return;
+        const id = e.dataTransfer.getData("text/plain");
+        if (id && !state.m2SelectedIds.includes(id)) {
+          SoundFX.click();
+          state.m2SelectedIds.push(id);
+          renderMission2Board();
+        }
+      });
+    }
+
+    function checkMission2Order() {
+      if (state.m2Submitted) return;
+      state.m2Submitted = true;
+      document.getElementById("btn-m2-reset").disabled = true;
+      renderMission2Board();
+
+      const round = MISSION_2_ROUNDS[state.m2RoundIndex];
+      const isCorrect = state.m2SelectedIds.every((id, index) => {
+        const item = state.m2BankItems.find((x) => x.id === id);
+        return item && item.order === index + 1;
+      });
+
+      const fb = document.getElementById("m2-feedback");
+      const fbTitle = document.getElementById("m2-fb-title");
+      const fbDesc = document.getElementById("m2-fb-desc");
+      const nextBtn = document.getElementById("btn-m2-next");
+
+      if (isCorrect) {
+        SoundFX.correct();
+        state.scores.m2 += 15;
+        updateHUD();
+        fb.className = "feedback-panel show correct anim-correct";
+        fbTitle.textContent = "✅ Urutan Perkenalan Sempurna! (+15 Poin)";
+        fbDesc.innerHTML = round.explanation;
+      } else {
+        SoundFX.wrong();
+        fb.className = "feedback-panel show wrong anim-wrong";
+        fbTitle.textContent = "❌ Urutan Belum Tepat! (+0 Poin)";
+        const correctSequence = [...state.m2BankItems]
+          .sort((a, b) => a.order - b.order)
+          .map((i, idx) => `${idx + 1}. <strong>${i.romaji}</strong> (${i.jp})`)
+          .join("<br>");
+        fbDesc.innerHTML = `${round.explanation}<br><br><strong>Urutan yang benar:</strong><br>${correctSequence}`;
+      }
+
+      nextBtn.innerHTML =
+        state.m2RoundIndex < MISSION_2_ROUNDS.length - 1
+          ? "<span>Lanjut ke Ronde 2 ➔</span>"
+          : "<span>Selesaikan Misi 2 &amp; Lanjut ke Misi 3 🚀</span>";
+    }
+
+    /* ==========================================================================
+       MODUL 6: LOGIKA MISI 3 (MENJODOHKAN UJARAN & RESPON)
+       ========================================================================== */
+    function initMission3() {
+      state.m3SelectedLeft = null;
+      state.m3MatchedIds = [];
+      state.m3FirstTryFlags = {};
+      MISSION_3_PAIRS.forEach((p) => (state.m3FirstTryFlags[p.id] = true));
+
+      document.getElementById("m3-match-counter").textContent = `Terjodohkan: 0 / ${MISSION_3_PAIRS.length}`;
+      const fb = document.getElementById("m3-feedback");
+      fb.classList.remove("show", "correct", "wrong");
+      document.getElementById("btn-to-results").style.display = "none";
+
+      const leftList = document.getElementById("m3-left-list");
+      const rightList = document.getElementById("m3-right-list");
+      leftList.innerHTML = "";
+      rightList.innerHTML = "";
+
+      const leftItems = shuffleArray(MISSION_3_PAIRS);
+      const rightItems = shuffleArray(MISSION_3_PAIRS);
+
+      leftItems.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "match-card";
+        btn.dataset.pairId = item.id;
+        btn.innerHTML = `
+          <span class="match-jp">${item.leftJp}</span>
+          <span class="match-hint">${item.leftHint}</span>
+        `;
+        btn.addEventListener("click", () => handleSelectLeft(btn, item.id));
+        leftList.appendChild(btn);
+      });
+
+      rightItems.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "match-card";
+        btn.dataset.pairId = item.id;
+        btn.innerHTML = `
+          <span class="match-jp">${item.rightJp}</span>
+          <span class="match-hint">${item.rightHint}</span>
+        `;
+        btn.addEventListener("click", () => handleSelectRight(btn, item.id));
+        rightList.appendChild(btn);
+      });
+    }
+
+    function handleSelectLeft(btn, pairId) {
+      if (state.m3MatchedIds.includes(pairId)) return;
+      SoundFX.click();
+
+      document.querySelectorAll("#m3-left-list .match-card").forEach((el) => el.classList.remove("selected"));
+      btn.classList.add("selected");
+      state.m3SelectedLeft = pairId;
+    }
+
+    function handleSelectRight(btn, rightPairId) {
+      if (state.m3MatchedIds.includes(rightPairId)) return;
+
+      const fb = document.getElementById("m3-feedback");
+      const fbTitle = document.getElementById("m3-fb-title");
+      const fbDesc = document.getElementById("m3-fb-desc");
+
+      if (!state.m3SelectedLeft) {
+        SoundFX.wrong();
+        fb.className = "feedback-panel show wrong";
+        fbTitle.textContent = "💡 Pilih Kartu Kiri Terlebih Dahulu";
+        fbDesc.textContent = "Klik salah satu ujaran Bahasa Jepang di kolom kiri, kemudian klik pasangan responnya di kolom kanan.";
+        return;
+      }
+
+      const leftBtn = document.querySelector(`#m3-left-list .match-card[data-pair-id="${state.m3SelectedLeft}"]`);
+      const pairData = MISSION_3_PAIRS.find((p) => p.id === state.m3SelectedLeft);
+
+      if (state.m3SelectedLeft === rightPairId) {
+        // Cocok!
+        SoundFX.correct();
+        state.m3MatchedIds.push(rightPairId);
+        leftBtn.classList.remove("selected");
+        leftBtn.classList.add("matched", "anim-correct");
+        btn.classList.add("matched", "anim-correct");
+        leftBtn.disabled = true;
+        btn.disabled = true;
+
+        const earned = state.m3FirstTryFlags[rightPairId] ? 6 : 3;
+        state.scores.m3 += earned;
+        updateHUD();
+
+        document.getElementById("m3-match-counter").textContent =
+          `Terjodohkan: ${state.m3MatchedIds.length} / ${MISSION_3_PAIRS.length}`;
+
+        fb.className = "feedback-panel show correct";
+        fbTitle.textContent = `✅ Pasangan Cocok! (+${earned} Poin)`;
+        fbDesc.innerHTML = pairData.note;
+        state.m3SelectedLeft = null;
+
+        // Cek apakah semua 5 pasangan sudah selesai
+        if (state.m3MatchedIds.length === MISSION_3_PAIRS.length) {
+          SoundFX.fanfare();
+          fbTitle.textContent = "🎉 Semua Misi Selesai! Kerja Bagus!";
+          document.getElementById("btn-to-results").style.display = "inline-flex";
+        }
+      } else {
+        // Salah pasangan
+        SoundFX.wrong();
+        state.m3FirstTryFlags[state.m3SelectedLeft] = false;
+        btn.classList.add("wrong-flash", "anim-wrong");
+        setTimeout(() => {
+          btn.classList.remove("wrong-flash", "anim-wrong");
+        }, 450);
+
+        fb.className = "feedback-panel show wrong";
+        fbTitle.textContent = "❌ Pasangan Belum Cocok";
+        fbDesc.innerHTML = `Coba perhatikan kembali makna dari <strong>${pairData.leftJp}</strong> (${pairData.leftHint}), lalu pilih respon yang sesuai.`;
+      }
+    }
+
+    /* ==========================================================================
+       MODUL 7: HALAMAN HASIL & EVALUASI AKHIR
+       ========================================================================== */
+    function renderResults() {
+      const total = getTotalScore();
+      document.getElementById("res-player-name").textContent = state.playerName;
+      document.getElementById("res-total-score").textContent = total;
+      document.getElementById("res-m1-score").textContent = `${state.scores.m1} / 40`;
+      document.getElementById("res-m2-score").textContent = `${state.scores.m2} / 30`;
+      document.getElementById("res-m3-score").textContent = `${state.scores.m3} / 30`;
+
+      const medalEl = document.getElementById("res-medal");
+      const badgeEl = document.getElementById("res-rank-badge");
+      const msgEl = document.getElementById("res-message");
+
+      if (total >= 85) {
+        medalEl.textContent = "🏆";
+        badgeEl.textContent = "PREDIKAT: MASTER AISATSU (SANGAT BAIK)";
+        msgEl.textContent =
+          "Sugoi! Pemahamanmu tentang salam sapaan Bahasa Jepang berdasarkan waktu, situasi, serta struktur perkenalan diri sangat luar biasa.";
+      } else if (total >= 65) {
+        medalEl.textContent = "🎖️";
+        badgeEl.textContent = "PREDIKAT: SENPAI HEBAT (BAIK)";
+        msgEl.textContent =
+          "Yoku dekimashita! Kamu sudah memahami sebagian besar penggunaan Aisatsu dan Jikoshoukai. Terus berlatih agar semakin lancar!";
+      } else {
+        medalEl.textContent = "🌸";
+        badgeEl.textContent = "PREDIKAT: KOHAI BERBAKAT (PERLU LATIHAN)";
+        msgEl.textContent =
+          "Ganbatte! Kamu sudah mengenal dasar-dasar salam dan perkenalan Bahasa Jepang. Coba mainkan ulang untuk meraih skor maksimal!";
+      }
+    }
+
+    /* ==========================================================================
+       MODUL 8: INISIALISASI EVENT & ANIMASI SAKURA
+       ========================================================================== */
+    function spawnSakuraPetals() {
+      const container = document.getElementById("sakura-container");
+      const count = 18;
+      for (let i = 0; i < count; i++) {
+        const petal = document.createElement("div");
+        petal.className = "petal";
+        petal.style.left = `${Math.random() * 100}vw`;
+        petal.style.animationDuration = `${8 + Math.random() * 9}s`;
+        petal.style.animationDelay = `${Math.random() * 8}s`;
+        const size = 10 + Math.random() * 8;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size}px`;
+        container.appendChild(petal);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      spawnSakuraPetals();
+      setupMission2Dropzone();
+
+      // Toggle Suara
+      const audioBtn = document.getElementById("btn-audio-toggle");
+      audioBtn.addEventListener("click", () => {
+        const isMuted = SoundFX.toggleMute();
+        audioBtn.textContent = isMuted ? "🔇" : "🔊";
+        if (!isMuted) SoundFX.click();
+      });
+
+      // Navigasi Halaman Pembuka -> Instruksi
+      document.getElementById("btn-to-instructions").addEventListener("click", () => {
+        SoundFX.click();
+        const rawName = document.getElementById("player-name-input").value.trim();
+        state.playerName = rawName || "Siswa Baru";
+        document.getElementById("display-player-name").textContent = state.playerName;
+        showScreen("screen-instructions", 0);
+      });
+
+      // Kembali ke Pembuka
+      document.getElementById("btn-back-intro").addEventListener("click", () => {
+        SoundFX.click();
+        showScreen("screen-intro", 0);
+      });
+
+      // Mulai Misi 1
+      document.getElementById("btn-start-mission-1").addEventListener("click", () => {
+        SoundFX.click();
+        state.m1Index = 0;
+        renderMission1();
+        showScreen("screen-mission-1", 1);
+      });
+
+      // Tombol Next Misi 1
+      document.getElementById("btn-m1-next").addEventListener("click", () => {
+        SoundFX.click();
+        if (state.m1Index < MISSION_1_DATA.length - 1) {
+          state.m1Index++;
+          renderMission1();
+        } else {
+          state.m2RoundIndex = 0;
+          initMission2Round();
+          showScreen("screen-mission-2", 2);
+        }
+      });
+
+      // Kontrol Misi 2
+      document.getElementById("btn-m2-reset").addEventListener("click", () => {
+        SoundFX.click();
+        state.m2SelectedIds = [];
+        renderMission2Board();
+      });
+
+      document.getElementById("btn-m2-check").addEventListener("click", checkMission2Order);
+
+      document.getElementById("btn-m2-next").addEventListener("click", () => {
+        SoundFX.click();
+        if (state.m2RoundIndex < MISSION_2_ROUNDS.length - 1) {
+          state.m2RoundIndex++;
+          initMission2Round();
+        } else {
+          initMission3();
+          showScreen("screen-mission-3", 3);
+        }
+      });
+
+      // Menuju Hasil Akhir
+      document.getElementById("btn-to-results").addEventListener("click", () => {
+        SoundFX.fanfare();
+        renderResults();
+        showScreen("screen-results", 4);
+      });
+
+      // Main Ulang
+      document.getElementById("btn-restart-game").addEventListener("click", () => {
+        SoundFX.click();
+        state.scores = { m1: 0, m2: 0, m3: 0 };
+        state.m1Index = 0;
+        state.m2RoundIndex = 0;
+        updateHUD();
+        showScreen("screen-intro", 0);
+      });
+    });
+  </script>
+</body>
+</html>
